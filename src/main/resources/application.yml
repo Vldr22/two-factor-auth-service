@@ -1,0 +1,30 @@
+quarkus:
+  application:
+    name: two-factor-auth-service
+
+  datasource:
+    db-kind: postgresql
+
+  hibernate-orm:
+    physical-naming-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+
+  liquibase:
+    migrate-at-start: true
+    change-log: db/changeLog.yml
+
+"%prod":
+  quarkus:
+    datasource:
+      username: ${DB_USERNAME}
+      password: ${DB_PASSWORD}
+      jdbc:
+        url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+
+"%dev":
+  quarkus:
+    datasource:
+      devservices:
+        port: 5432
+    hibernate-orm:
+      log:
+        sql: true
