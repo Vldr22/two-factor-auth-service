@@ -1,6 +1,5 @@
 package com.vldr2212.twofactorauth.service;
 
-import com.vldr2212.twofactorauth.domain.LoginCode;
 import com.vldr2212.twofactorauth.domain.User;
 import com.vldr2212.twofactorauth.dto.GenerationCodeRequest;
 import com.vldr2212.twofactorauth.exception.AuthenticationFailedException;
