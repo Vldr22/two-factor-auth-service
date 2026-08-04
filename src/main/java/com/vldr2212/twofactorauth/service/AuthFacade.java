@@ -5,6 +5,7 @@ import com.vldr2212.twofactorauth.domain.LoginCode;
 import com.vldr2212.twofactorauth.domain.User;
 import com.vldr2212.twofactorauth.dto.*;
 import com.vldr2212.twofactorauth.dto.iternal.GeneratedCode;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -17,12 +18,19 @@ public class AuthFacade {
     private final LoginCodeService loginCodeService;
     private final UserService userService;
     private final LoginCodeValidator loginCodeValidator;
+    private final IdentifierService identifierService;
 
     @Transactional
     public GenerationCodeResponse generate(GenerationCodeRequest request) {
-        User user = userService.findOrCreateUser(request);
+        String normalizedIdentifier = identifierService.normalizeAndValidate(
+                request.identifier(),
+                request.identifierType()
+        );
+
+        User user = userService.findOrCreateUser(normalizedIdentifier, request.identifierType());
         GeneratedCode generatedCode = loginCodeService.createNewCode(user);
 
+        Log.infof("Generated code for user: %s", user.getId());
         return new GenerationCodeResponse(
                 generatedCode.rawCode(),
                 generatedCode.loginCode().getExpiresAt()
@@ -31,7 +39,14 @@ public class AuthFacade {
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        User user = userService.findUser(request.identifier());
+        String normalized = identifierService.normalizeAndValidate(
+                request.identifier(),
+                request.identifierType()
+
+        );
+
+        User user = userService.findUser(normalized);
+
         LoginCode loginCode = loginCodeService.findActiveCodeByUser(user);
 
         loginCodeValidator.validateNonExpired(loginCode);
@@ -40,10 +55,11 @@ public class AuthFacade {
 
         loginCodeService.markLoginCodeAsUse(loginCode);
 
+        Log.infof("Success login for user: %s", user.getId());
         return new LoginResponse(SuccessMessages.LOGIN_SUCCESS);
     }
 
-    @Transactional
+    @Transactional(Transactional.TxType.SUPPORTS)
     public LoginStatusResponse getStatus(String identifier) {
         User user = userService.findUser(identifier);
         LoginCode loginCode = loginCodeService.findLatestByUser(user);
