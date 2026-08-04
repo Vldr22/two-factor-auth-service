@@ -7,6 +7,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * Обработчик для непредвиденных исключений - 500 без утечки данных клиенту, стектрейс пишем в лог
+ */
 @Provider
 public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
 

@@ -4,6 +4,9 @@ import lombok.experimental.UtilityClass;
 
 import java.security.SecureRandom;
 
+/**
+ * Генерирует 6-значный код: без лидирующего нуля и без повтора соседних цифр
+ */
 @UtilityClass
 public class CodeGenerator {
 

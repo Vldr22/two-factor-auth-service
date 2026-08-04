@@ -8,6 +8,9 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Пользователь идентифицированный по email или phone
+ */
 @Getter
 @Setter
 @Entity

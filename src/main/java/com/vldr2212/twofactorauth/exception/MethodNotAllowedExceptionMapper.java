@@ -8,6 +8,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * Обработчик 405 - приводит ответ к единому формату HttpProblem вместо дефолта
+ */
 @Provider
 public class MethodNotAllowedExceptionMapper implements ExceptionMapper<NotAllowedException> {
 

@@ -4,6 +4,9 @@ import com.vldr2212.twofactorauth.constant.ErrorMessages;
 import io.quarkiverse.httpproblem.HttpProblem;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * Превышено количество попыток ввода кода
+ */
 public class MaxAttemptsExceededException extends HttpProblem {
 
     public  MaxAttemptsExceededException() {
