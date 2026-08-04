@@ -2,12 +2,10 @@ package com.vldr2212.twofactorauth.strategy;
 
 import com.vldr2212.twofactorauth.domain.IdentifierType;
 import com.vldr2212.twofactorauth.exception.InvalidIdentifierException;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.regex.Pattern;
 
-@Slf4j
 @ApplicationScoped
 public class PhoneProcessor implements IdentifierProcessor{
 
@@ -42,10 +40,9 @@ public class PhoneProcessor implements IdentifierProcessor{
 
     @Override
     public void validate(String identifier) {
-        log.info("PhoneProcessor.validate input: {}", identifier);
-        log.info("Pattern matches: {}", RUSSIAN_PHONE_PATTERN.matcher(identifier).matches());
+
         if (identifier == null || !RUSSIAN_PHONE_PATTERN.matcher(identifier).matches()) {
-            log.error("Invalid phone: {}", identifier);
+            Log.debugf("Invalid phone: %d", identifier);
             throw new InvalidIdentifierException(identifier);
         }
     }
