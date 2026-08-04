@@ -22,6 +22,7 @@ public class LoginCodeService {
     private final LoginCodeRepository loginCodeRepository;
     private final UtilsProperties utilsProperties;
 
+    @Transactional
     public GeneratedCode createNewCode(User user) {
         invalidatePreviousActiveCode(user);
 
@@ -43,6 +44,7 @@ public class LoginCodeService {
                 .orElseThrow(AuthenticationFailedException::new);
     }
 
+    @Transactional
     public void markLoginCodeAsUse(LoginCode loginCode) {
         loginCode.setStatus(LoginCodeStatus.USED);
     }

@@ -15,6 +15,11 @@ quarkus:
   jackson:
     write-dates-as-timestamps: false
 
+  log:
+    category:
+      com.vldr2212.twofactorauth:
+        level: DEBUG
+
 "%prod":
   quarkus:
     datasource:
@@ -22,6 +27,13 @@ quarkus:
       password: ${DB_PASSWORD}
       jdbc:
         url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+
+    log:
+      category:
+        com.vldr2212.twofactorauth:
+          level: INFO
+        org.hibernate.SQL:
+          level: WARN
 
 "%dev":
   quarkus:

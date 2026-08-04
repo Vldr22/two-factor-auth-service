@@ -2,7 +2,7 @@ package com.vldr2212.twofactorauth.resource;
 
 import com.vldr2212.twofactorauth.dto.*;
 import com.vldr2212.twofactorauth.service.AuthFacade;
-import jakarta.transaction.Transactional;
+import com.vldr2212.twofactorauth.service.IdentifierService;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -16,10 +16,10 @@ import org.jboss.resteasy.reactive.RestResponse;
 public class AuthResource {
 
     private final AuthFacade authService;
+    private final IdentifierService identifierService;
 
     @POST
     @Path("/code")
-    @Transactional
     public RestResponse<GenerationCodeResponse> generationCode(@Valid GenerationCodeRequest request) {
         GenerationCodeResponse result = authService.generate(request);
         return RestResponse.status(RestResponse.Status.CREATED, result);
@@ -34,7 +34,8 @@ public class AuthResource {
     @GET
     @Path("/status")
     public LoginStatusResponse getStatus(@QueryParam("identifier") String identifier) {
-        return authService.getStatus(identifier);
+        String normalized = identifierService.normalizeAndValidate(identifier);
+        return authService.getStatus(normalized);
     }
 
 }
