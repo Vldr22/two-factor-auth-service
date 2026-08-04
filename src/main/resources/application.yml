@@ -12,6 +12,9 @@ quarkus:
     migrate-at-start: true
     change-log: db/changeLog.yml
 
+  jackson:
+    write-dates-as-timestamps: false
+
 "%prod":
   quarkus:
     datasource:
@@ -28,3 +31,9 @@ quarkus:
     hibernate-orm:
       log:
         sql: true
+
+app:
+  utils:
+    secret: ${CODE_HASH_SECRET}
+    code-ttl-min: 5
+    max-attempts: 3
