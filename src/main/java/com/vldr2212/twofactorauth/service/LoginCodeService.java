@@ -4,6 +4,7 @@ import com.vldr2212.twofactorauth.domain.LoginCode;
 import com.vldr2212.twofactorauth.domain.LoginCodeStatus;
 import com.vldr2212.twofactorauth.domain.User;
 import com.vldr2212.twofactorauth.dto.iternal.GeneratedCode;
+import com.vldr2212.twofactorauth.dto.iternal.RawCodeWithHash;
 import com.vldr2212.twofactorauth.exception.AuthenticationFailedException;
 import com.vldr2212.twofactorauth.properties.UtilsProperties;
 import com.vldr2212.twofactorauth.repository.LoginCodeRepository;
@@ -26,17 +27,16 @@ public class LoginCodeService {
     public GeneratedCode createNewCode(User user) {
         invalidatePreviousActiveCode(user);
 
-        String rawCode = CodeGenerator.generate();
-        String codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());
+        RawCodeWithHash rawCodeWithHash = generateUniqueCodeForUser(user);
 
         LoginCode loginCode = new LoginCode(
                 user,
-                codeHash,
+                rawCodeWithHash.codeHash(),
                 LocalDateTime.now().plusMinutes(utilsProperties.codeTtlMin())
         );
 
         loginCodeRepository.persist(loginCode);
-        return new GeneratedCode(rawCode, loginCode);
+        return new GeneratedCode(rawCodeWithHash.rawCode(), loginCode);
     }
 
     public LoginCode findActiveCodeByUser(User user) {
@@ -77,4 +77,15 @@ public class LoginCodeService {
                 code -> code.setStatus(LoginCodeStatus.FAILED));
     }
 
+    private RawCodeWithHash generateUniqueCodeForUser(User user) {
+        String rawCode = CodeGenerator.generate();
+        String codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());
+
+        while (loginCodeRepository.existsByUserAndCodeHash(user, codeHash)) {
+            rawCode = CodeGenerator.generate();
+            codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());
+        }
+
+        return new RawCodeWithHash(rawCode, codeHash);
+    }
 }

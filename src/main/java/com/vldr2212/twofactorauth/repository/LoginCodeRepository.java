@@ -21,4 +21,8 @@ public class LoginCodeRepository implements PanacheRepository<LoginCode> {
                 .firstResultOptional();
     }
 
+    public boolean existsByUserAndCodeHash(User user, String codeHash) {
+        return count("user = ?1AND codeHash = ?2", user, codeHash) > 0;
+    }
+
 }
