@@ -6,6 +6,10 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.regex.Pattern;
 
+/**
+ * Обработка телефонного идентификатора: приведение к формату +7 для РУ-номеров.
+ * Первая 8 также меняется на +7
+ */
 @ApplicationScoped
 public class PhoneProcessor implements IdentifierProcessor{
 

@@ -4,6 +4,9 @@ import com.vldr2212.twofactorauth.constant.ErrorMessages;
 import io.quarkiverse.httpproblem.HttpProblem;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * Ошибка аутентификации. Скрывает конкретные причины от пользователя
+ */
 public class AuthenticationFailedException extends HttpProblem {
 
     public AuthenticationFailedException() {

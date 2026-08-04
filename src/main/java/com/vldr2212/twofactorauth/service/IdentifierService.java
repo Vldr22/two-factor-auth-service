@@ -12,6 +12,9 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Маршрутизация идентификаторов (email/phone) к нужной стратегии {@link IdentifierProcessor}
+ */
 @ApplicationScoped
 public class IdentifierService {
 
@@ -26,10 +29,18 @@ public class IdentifierService {
                 ));
     }
 
+    /**
+     * Нормализует и валидирует идентификатор через процессор явно указанного типа
+     */
     public String normalizeAndValidate(String identifier, IdentifierType identifierType) {
         return getProcessor(identifierType).process(identifier);
     }
 
+    /**
+     * Нормализует и валидирует идентификатор, определяя тип автоматически по формату строки.
+     *
+     * @throws InvalidIdentifierException если ни один процессор не подошёл
+     */
     public String normalizeAndValidate(String identifier) {
         IdentifierProcessor processor = processors.values().stream()
                 .filter(proc -> proc.matches(identifier))

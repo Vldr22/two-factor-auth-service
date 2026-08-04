@@ -4,6 +4,9 @@ import com.vldr2212.twofactorauth.constant.ErrorMessages;
 import io.quarkiverse.httpproblem.HttpProblem;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * Идентификатор не прошел валидацию
+ */
 public class InvalidIdentifierException extends HttpProblem {
 
     public InvalidIdentifierException(String identifier) {

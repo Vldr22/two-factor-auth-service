@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Locale;
 
+/**
+ * Обработка email-идентификатора: нормализация в нижний регистр и валидация через аннотация jakarta {@link Email}.
+ */
 @ApplicationScoped
 @RequiredArgsConstructor
 public class EmailProcessor implements IdentifierProcessor{

@@ -16,6 +16,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Сервис генерации и работы со сгенерированными кодами
+ */
 @ApplicationScoped
 @RequiredArgsConstructor
 public class LoginCodeService {
@@ -23,6 +26,10 @@ public class LoginCodeService {
     private final LoginCodeRepository loginCodeRepository;
     private final UtilsProperties utilsProperties;
 
+    /**
+     * Инвалидирует предыдущий активный код пользователя и создаёт новый —
+     * уникальный относительно всех ранее выданных кодов пользователя.
+     */
     @Transactional
     public GeneratedCode createNewCode(User user) {
         invalidatePreviousActiveCode(user);
@@ -39,6 +46,11 @@ public class LoginCodeService {
         return new GeneratedCode(rawCodeWithHash.rawCode(), loginCode);
     }
 
+    /**
+     * Находит активный код пользователя.
+     *
+     * @throws AuthenticationFailedException если активного кода нет
+     */
     public LoginCode findActiveCodeByUser(User user) {
         return loginCodeRepository.findActiveByUser(user)
                 .orElseThrow(AuthenticationFailedException::new);
@@ -67,16 +79,29 @@ public class LoginCodeService {
         );
     }
 
+    /**
+     * Находит последний код пользователя (любого статуса).
+     *
+     * @throws AuthenticationFailedException если пользователь ещё не запрашивал код
+     */
     public LoginCode findLatestByUser(User user) {
         return loginCodeRepository.findLatestByUser(user)
                 .orElseThrow(AuthenticationFailedException::new);
     }
 
+    /**
+     * Помечает предыдущий активный код пользователя как {@link LoginCodeStatus#FAILED} —
+     * у пользователя в любой момент может быть не более одного активного кода.
+     */
     private void invalidatePreviousActiveCode(User user) {
         loginCodeRepository.findActiveByUser(user).ifPresent(
                 code -> code.setStatus(LoginCodeStatus.FAILED));
     }
 
+    /**
+     * Генерирует код и повторяет попытку при коллизии хеша с ранее выданными
+     * пользователю кодами (проверка через {@link LoginCodeRepository#existsByUserAndCodeHash}).
+     */
     private RawCodeWithHash generateUniqueCodeForUser(User user) {
         String rawCode = CodeGenerator.generate();
         String codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());

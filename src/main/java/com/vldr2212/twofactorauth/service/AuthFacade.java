@@ -10,7 +10,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-
+/**
+ * Оркестратор 3-х сценариев 2-х факторной аутентификации:
+ * генерация кода для логина, логин по коду, получение последнего статуса.
+ * Собирает шаги из более низкоуровневых сервисов
+ */
 @ApplicationScoped
 @RequiredArgsConstructor
 public class AuthFacade {
@@ -20,6 +24,13 @@ public class AuthFacade {
     private final LoginCodeValidator loginCodeValidator;
     private final IdentifierService identifierService;
 
+    /**
+     * Генерация входа для логина. Нормализует идентификатор -> находит или создает пользователя
+     * -> меняет статус предыдущего кода на FAILED при генерации нового
+     *
+     * @param request идентификатор (email/phone) и тип идентификации
+     * @return сгенерированный код и его времени истечения
+     */
     @Transactional
     public GenerationCodeResponse generate(GenerationCodeRequest request) {
         String normalizedIdentifier = identifierService.normalizeAndValidate(
@@ -37,6 +48,13 @@ public class AuthFacade {
         );
     }
 
+    /**
+     * Проверяет переданный код и выполняет попытку входа с учётом срока действия
+     * кода и лимита попыток, затем помечает код использованным.
+     *
+     * @param request идентификатор, его тип и код, полученный при генерации
+     * @return сообщение об успешном входе
+     */
     @Transactional
     public LoginResponse login(LoginRequest request) {
         String normalized = identifierService.normalizeAndValidate(
@@ -59,6 +77,12 @@ public class AuthFacade {
         return new LoginResponse(SuccessMessages.LOGIN_SUCCESS);
     }
 
+    /**
+     * Возвращает статус и время создания последнего кода пользователя.
+     *
+     * @param identifier email/phone пользователя
+     * @return статус последнего кода и время его создания
+     */
     @Transactional(Transactional.TxType.SUPPORTS)
     public LoginStatusResponse getStatus(String identifier) {
         User user = userService.findUser(identifier);

@@ -2,6 +2,9 @@ package com.vldr2212.twofactorauth.constant;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * Текст успешных сообщений
+ */
 @UtilityClass
 public class SuccessMessages {
 

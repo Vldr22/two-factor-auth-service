@@ -7,6 +7,10 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 
+/**
+ * Хеширует код входа через алгоритм HmacSHA256 + секрет строка.
+ * Сырой код нигде не хранится
+ */
 @UtilityClass
 public class LoginCodeHasher {
 

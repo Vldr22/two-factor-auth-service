@@ -49,3 +49,23 @@ app:
     secret: ${CODE_HASH_SECRET}
     code-ttl-min: 5
     max-attempts: 3
+
+mp:
+  openapi:
+    extensions:
+      smallrye:
+        info:
+          title: Two-Factor Auth Service API
+          version: 1.0.0
+          description: |
+            ## Сервис условной двухфакторной авторизации по одноразовому коду
+
+            Ключевые данные для входа — **email** или **phone** пользователя.
+
+            ### Основные сценарии
+            1. Клиент запрашивает код для входа через email/phone
+            2. Клиент передаёт полученный код для входа
+            3. Клиент запрашивает статус последней попытки входа
+          contact:
+            name: Vldr22 - GitHub
+            url: https://github.com/Vldr22/two-factor-auth-service

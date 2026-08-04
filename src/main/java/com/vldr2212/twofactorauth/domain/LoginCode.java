@@ -8,6 +8,9 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Одноразовый код для логина
+ */
 @Getter
 @Setter
 @Entity

@@ -12,6 +12,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Проверка кода входа: срок действия, лимит попыток и совпадение значения.
+ * При каждом провале помечает код проваленным либо увеличивает счётчик попыток.
+ */
 @ApplicationScoped
 @RequiredArgsConstructor
 public class LoginCodeValidator {
@@ -19,6 +23,11 @@ public class LoginCodeValidator {
     private final UtilsProperties utilsProperties;
     private final LoginCodeService loginCodeService;
 
+    /**
+     * Проверяет, что срок действия кода ещё не истёк.
+     *
+     * @throws CodeExpiredException если срок истёк; код помечается проваленным
+     */
     public void validateNonExpired(LoginCode loginCode) {
         if (LocalDateTime.now().isAfter(loginCode.getExpiresAt())) {
             loginCodeService.markLoginCodeAsFailed(loginCode.getId());
@@ -27,6 +36,11 @@ public class LoginCodeValidator {
         }
     }
 
+    /**
+     * Проверяет, что количество попыток ввода кода не превышено.
+     *
+     * @throws MaxAttemptsExceededException если лимит попыток исчерпан; код помечается проваленным
+     */
     public void validateAttempts(LoginCode loginCode) {
         if (loginCode.getAttemptsCallCount() >= utilsProperties.maxAttempts()) {
             loginCodeService.markLoginCodeAsFailed(loginCode.getId());
@@ -35,6 +49,11 @@ public class LoginCodeValidator {
         }
     }
 
+    /**
+     * Сверяет хеш введённого кода с хешем в базе.
+     *
+     * @throws AuthenticationFailedException если код неверный; счётчик попыток увеличивается
+     */
     public void validateCodeValue(LoginCode loginCode, String inputCode) {
         String inputCodeHash = LoginCodeHasher.hash(inputCode, utilsProperties.secret());
 

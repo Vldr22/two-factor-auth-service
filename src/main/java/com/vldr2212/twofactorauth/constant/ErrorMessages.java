@@ -2,6 +2,9 @@ package com.vldr2212.twofactorauth.constant;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * Текст сообщений об ошибках, возвращаемый в HttpProblem
+ */
 @UtilityClass
 public class ErrorMessages {
 

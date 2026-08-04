@@ -8,6 +8,9 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Поиск и создание пользователей по идентификатору (email/phone)
+ */
 @ApplicationScoped
 @RequiredArgsConstructor
 public class UserService {

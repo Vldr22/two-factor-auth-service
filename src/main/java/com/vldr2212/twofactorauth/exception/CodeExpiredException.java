@@ -4,6 +4,9 @@ import com.vldr2212.twofactorauth.constant.ErrorMessages;
 import io.quarkiverse.httpproblem.HttpProblem;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * В случае если срок действия кода истек
+ */
 public class CodeExpiredException extends HttpProblem {
 
     public CodeExpiredException () {
