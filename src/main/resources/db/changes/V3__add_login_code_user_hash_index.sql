@@ -1,0 +1,1 @@
+CREATE INDEX idx_login_codes_user_id_code_hash ON login_codes (user_id, code_hash);
