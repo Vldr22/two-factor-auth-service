@@ -42,7 +42,7 @@ public class PhoneProcessor implements IdentifierProcessor{
     public void validate(String identifier) {
 
         if (identifier == null || !RUSSIAN_PHONE_PATTERN.matcher(identifier).matches()) {
-            Log.debugf("Invalid phone: %d", identifier);
+            Log.debugf("Invalid phone: %s", identifier);
             throw new InvalidIdentifierException(identifier);
         }
     }
