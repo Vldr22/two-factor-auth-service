@@ -1,0 +1,297 @@
+---
+openapi: 3.1.0
+components:
+  schemas:
+    GenerationCodeRequest:
+      description: Запрос на генерацию кода для логина
+      type: object
+      required:
+      - identifier
+      - identifierType
+      properties:
+        identifier:
+          type: string
+          description: "Идентификатор для входа: email/phone"
+          examples:
+          - user@mail.com
+          pattern: \S
+        identifierType:
+          $ref: "#/components/schemas/IdentifierType"
+          description: Схема идентификатора
+          type: string
+    GenerationCodeResponse:
+      description: Ответ с сгенерированным кодом для логина
+      type: object
+      properties:
+        code:
+          type: string
+          description: Сгенерированный 6-значный код
+          examples:
+          - "432756"
+        expiresAt:
+          $ref: "#/components/schemas/LocalDateTime"
+          description: Время истечения срока действия кода
+          type: string
+    HttpProblem:
+      description: HTTP Problem Response according to RFC9457 and RFC7807
+      additionalProperties: true
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+          description: A optional URI reference that identifies the problem type
+          examples:
+          - https://example.com/errors/not-found
+        title:
+          type: string
+          description: "A optional, short, human-readable summary of the problem type"
+          examples:
+          - Not Found
+        status:
+          type: integer
+          format: int32
+          description: The HTTP status code for this occurrence of the problem
+          examples:
+          - 404
+        detail:
+          type: string
+          description: A optional human-readable explanation specific to this occurrence
+            of the problem
+          examples:
+          - Record not found
+        instance:
+          type: string
+          format: uri
+          description: A URI reference that identifies the specific occurrence of
+            the problem
+          examples:
+          - https://api.example.com/errors/123
+    HttpValidationProblem:
+      description: HTTP Validation Problem Response according to RFC9457 and RFC7807
+      additionalProperties: true
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+          description: A optional URI reference that identifies the problem type
+          examples:
+          - https://example.com/errors/not-found
+        title:
+          type: string
+          description: "A optional, short, human-readable summary of the problem type"
+          examples:
+          - Not Found
+        status:
+          type: integer
+          format: int32
+          description: The HTTP status code for this occurrence of the problem
+          examples:
+          - 404
+        detail:
+          type: string
+          description: A optional human-readable explanation specific to this occurrence
+            of the problem
+          examples:
+          - Record not found
+        instance:
+          type: string
+          format: uri
+          description: A URI reference that identifies the specific occurrence of
+            the problem
+          examples:
+          - https://api.example.com/errors/123
+        violations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Violation"
+          description: List of validation constraint violations that occurred
+    IdentifierType:
+      type: string
+      enum:
+      - EMAIL
+      - PHONE
+    LocalDateTime:
+      type: string
+      format: date-time
+      examples:
+      - 2022-03-10T12:15:50
+    LoginCodeStatus:
+      type: string
+      enum:
+      - ACTIVE
+      - USED
+      - FAILED
+    LoginRequest:
+      description: Запрос на вход по коду
+      type: object
+      required:
+      - identifier
+      - identifierType
+      - code
+      properties:
+        identifier:
+          type: string
+          description: "Идентификатор для входа: email/phone"
+          examples:
+          - user@mail.com
+          pattern: \S
+        identifierType:
+          $ref: "#/components/schemas/IdentifierType"
+          description: Схема идентификатора
+          type: string
+        code:
+          type: string
+          description: "Код, полученный при генерации"
+          examples:
+          - "432756"
+          pattern: \S
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Сообщение об успешном входе
+          examples:
+          - Вход успешно выполнен
+    LoginStatusResponse:
+      description: Статус последней попытки входа
+      type: object
+      properties:
+        loginCodeStatus:
+          $ref: "#/components/schemas/LoginCodeStatus"
+          description: Статус последнего кода
+          type: string
+        lastAttemptAt:
+          $ref: "#/components/schemas/LocalDateTime"
+          description: Время создания последнего запрошенного кода
+          type: string
+    Violation:
+      type: object
+      description: Validation constraint violation details
+      properties:
+        field:
+          type: string
+          description: The field for which the validation failed
+          examples:
+          - "#/profile/email"
+        in:
+          type: string
+          description: "Part of the http request where the validation error occurred\
+            \ such as query, path, header, form, body"
+          examples:
+          - query
+          - path
+          - header
+          - form
+          - body
+        message:
+          type: string
+          description: Description of the validation error
+          examples:
+          - Invalid email format
+tags:
+- name: Аутентификация
+  description: "Генерация кода, вход и получение статуса"
+paths:
+  /api/v1/auth/code:
+    post:
+      summary: Генерация кода для входа
+      description: Создает новый одноразовый 6й код для указанного email/phone и возвращает
+        его в ответе
+      tags:
+      - Аутентификация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerationCodeRequest"
+        required: true
+      responses:
+        "201":
+          description: Код успешно сгенерирован
+        "400":
+          description: Некорректный идентификатор
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/HttpProblem"
+  /api/v1/auth/login:
+    post:
+      summary: Вход по коду
+      description: Проверяет переданный код и выполняет попытку входа с учётом срока
+        действия и лимита попыток
+      tags:
+      - Аутентификация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Вход выполнен успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Неверный код или идентификатор
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/HttpProblem"
+        "409":
+          description: Код истёк
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/HttpProblem"
+        "429":
+          description: Превышено количество попыток
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/HttpProblem"
+  /api/v1/auth/status:
+    get:
+      summary: Получение статуса последней попытки входа
+      description: Возвращает статус и время создания последнего кода для указанного
+        идентификатора
+      tags:
+      - Аутентификация
+      parameters:
+      - name: identifier
+        in: query
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Статус успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginStatusResponse"
+        "400":
+          description: Некорректный идентификатор
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/HttpProblem"
+info:
+  title: Two-Factor Auth Service API
+  version: 1.0.0
+  description: |
+    ## Сервис условной двухфакторной авторизации по одноразовому коду
+
+    Ключевые данные для входа — **email** или **phone** пользователя.
+
+    ### Основные сценарии
+    1. Клиент запрашивает код для входа через email/phone
+    2. Клиент передаёт полученный код для входа
+    3. Клиент запрашивает статус последней попытки входа
+  contact:
+    name: Vldr22 - GitHub
+    url: https://github.com/Vldr22/two-factor-auth-service
