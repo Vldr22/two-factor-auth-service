@@ -15,6 +15,21 @@ quarkus:
   jackson:
     write-dates-as-timestamps: false
 
+  rate-limiter:
+    buckets:
+      code-generation:
+        limits[0]:
+          permitted-uses: 100
+          period: 1M
+      login-attempts:
+        limits[0]:
+          permitted-uses: 200
+          period: 1M
+      status-check:
+        limits[0]:
+          permitted-uses: 200
+          period: 1M
+
   log:
     category:
       com.vldr2212.twofactorauth:
@@ -27,6 +42,21 @@ quarkus:
       password: ${DB_PASSWORD}
       jdbc:
         url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+
+    rate-limiter:
+      buckets:
+        code-generation:
+          limits[0]:
+            permitted-uses: 10
+            period: 1M
+        login-attempts:
+          limits[0]:
+            permitted-uses: 20
+            period: 1M
+        status-check:
+          limits[0]:
+            permitted-uses: 20
+            period: 1M
 
     log:
       category:

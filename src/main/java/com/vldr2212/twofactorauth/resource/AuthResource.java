@@ -3,6 +3,8 @@ package com.vldr2212.twofactorauth.resource;
 import com.vldr2212.twofactorauth.dto.*;
 import com.vldr2212.twofactorauth.service.AuthFacade;
 import com.vldr2212.twofactorauth.service.IdentifierService;
+import io.quarkiverse.bucket4j.runtime.RateLimited;
+import io.quarkiverse.bucket4j.runtime.resolver.IpResolver;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -25,6 +27,7 @@ public class AuthResource {
 
     @POST
     @Path("/code")
+    @RateLimited(bucket = "code-generation", identityResolver = IpResolver.class)
     @Operation(
             summary = "Генерация кода для входа",
             description = "Создает новый одноразовый 6й код для указанного email/phone и возвращает его в ответе"
@@ -41,6 +44,7 @@ public class AuthResource {
 
     @POST
     @Path("/login")
+    @RateLimited(bucket = "login-attempts", identityResolver = IpResolver.class)
     @Operation(
             summary = "Вход по коду",
             description = "Проверяет переданный код и выполняет попытку входа с учётом срока действия и лимита попыток"
@@ -57,6 +61,7 @@ public class AuthResource {
 
     @GET
     @Path("/status")
+    @RateLimited(bucket = "status-check", identityResolver = IpResolver.class)
     @Operation(
             summary = "Получение статуса последней попытки входа",
             description = "Возвращает статус и время создания последнего кода для указанного идентификатора"
