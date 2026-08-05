@@ -88,6 +88,7 @@ public class AuthFacade {
         User user = userService.findUser(identifier);
         LoginCode loginCode = loginCodeService.findLatestByUser(user);
 
+        Log.infof("Status requested for user: %s", user.getId());
         return new LoginStatusResponse(
                 loginCode.getStatus(),
                 loginCode.getCreatedAt()

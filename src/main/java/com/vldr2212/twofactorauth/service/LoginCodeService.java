@@ -10,6 +10,7 @@ import com.vldr2212.twofactorauth.properties.UtilsProperties;
 import com.vldr2212.twofactorauth.repository.LoginCodeRepository;
 import com.vldr2212.twofactorauth.util.CodeGenerator;
 import com.vldr2212.twofactorauth.util.LoginCodeHasher;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -53,7 +54,10 @@ public class LoginCodeService {
      */
     public LoginCode findActiveCodeByUser(User user) {
         return loginCodeRepository.findActiveByUser(user)
-                .orElseThrow(AuthenticationFailedException::new);
+                .orElseThrow(() -> {
+                    Log.debugf("Active code not found for user: %s", user.getId());
+                    return new AuthenticationFailedException();
+                });
     }
 
     @Transactional
@@ -86,7 +90,10 @@ public class LoginCodeService {
      */
     public LoginCode findLatestByUser(User user) {
         return loginCodeRepository.findLatestByUser(user)
-                .orElseThrow(AuthenticationFailedException::new);
+                .orElseThrow(() -> {
+                    Log.debugf("No codes found for user: %s", user.getId());
+                    return new AuthenticationFailedException();
+                });
     }
 
     /**
@@ -107,6 +114,7 @@ public class LoginCodeService {
         String codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());
 
         while (loginCodeRepository.existsByUserAndCodeHash(user, codeHash)) {
+            Log.debugf("CodeHash found collision for user: %s", user.getId());
             rawCode = CodeGenerator.generate();
             codeHash = LoginCodeHasher.hash(rawCode, utilsProperties.secret());
         }

@@ -36,7 +36,10 @@ public class UserService {
 
     public User findUser(String identifier) {
         return userRepository.findByAuthIdentifier(identifier)
-                .orElseThrow(AuthenticationFailedException::new);
+                .orElseThrow(() -> {
+                    Log.debugf("User not found: %s", identifier);
+                    return new AuthenticationFailedException();
+                });
     }
 
 }
