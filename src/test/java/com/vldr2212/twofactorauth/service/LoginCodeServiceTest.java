@@ -16,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -146,8 +147,9 @@ class LoginCodeServiceTest {
 
         // then
         verify(loginCodeRepository).update(
-                eq("status = ?1 WHERE id = ?2"),
+                eq("status = ?1, updatedAt = ?2 WHERE id = ?3"),
                 eq(LoginCodeStatus.FAILED),
+                any(LocalDateTime.class),
                 eq(1L)
         );
     }
@@ -160,8 +162,9 @@ class LoginCodeServiceTest {
 
         // then
         verify(loginCodeRepository).update(
-                eq("attemptsCallCount = ?1 WHERE id = ?2"),
+                eq("attemptsCallCount = ?1, updatedAt = ?2 WHERE id = ?3"),
                 eq(3),
+                any(LocalDateTime.class),
                 eq(1L)
         );
     }

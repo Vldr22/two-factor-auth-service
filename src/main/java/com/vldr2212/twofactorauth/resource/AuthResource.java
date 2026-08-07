@@ -64,7 +64,7 @@ public class AuthResource {
     @RateLimited(bucket = "status-check", identityResolver = IpResolver.class)
     @Operation(
             summary = "Получение статуса последней попытки входа",
-            description = "Возвращает статус и время создания последнего кода для указанного идентификатора"
+            description = "Возвращает статус последней попытки входа и её время для указанного идентификатора"
     )
     @APIResponses({
             @APIResponse(responseCode = "200", description = "Статус успешно получен"),

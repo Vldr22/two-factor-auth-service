@@ -1,9 +1,6 @@
 package com.vldr2212.twofactorauth.service;
 
-import com.vldr2212.twofactorauth.domain.IdentifierType;
-import com.vldr2212.twofactorauth.domain.LoginCode;
-import com.vldr2212.twofactorauth.domain.LoginCodeStatus;
-import com.vldr2212.twofactorauth.domain.User;
+import com.vldr2212.twofactorauth.domain.*;
 import com.vldr2212.twofactorauth.dto.*;
 import com.vldr2212.twofactorauth.dto.iternal.GeneratedCode;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +31,9 @@ class AuthFacadeTest {
 
     @Mock
     private IdentifierService identifierService;
+
+    @Mock
+    private LoginStatusMapper loginStatusMapper;
 
     @InjectMocks
     private AuthFacade authFacade;
@@ -91,20 +91,23 @@ class AuthFacadeTest {
     }
 
     @Test
-    @DisplayName("getStatus - возвращает статус и время создания последнего кода")
-    void getStatus_shouldReturnStatusAndCreatedAt() {
+    @DisplayName("getStatus - отдает  построение ответа мапперу")
+    void getStatus_shouldDelegateToMapper() {
         // given
         String identifier = "user@mail.com";
-        loginCode.setStatus(LoginCodeStatus.USED);
+        LoginStatusResponse expected = new LoginStatusResponse(LoginStatus.SUCCESS, loginCode.getUpdatedAt());
 
         when(userService.findUser(identifier)).thenReturn(user);
         when(loginCodeService.findLatestByUser(user)).thenReturn(loginCode);
+        when(loginStatusMapper.toStatusResponse(loginCode)).thenReturn(expected);
 
         // when
         LoginStatusResponse result = authFacade.getStatus(identifier);
 
         // then
-        assertThat(result.loginCodeStatus()).isEqualTo(LoginCodeStatus.USED);
-        assertThat(result.lastAttemptAt()).isEqualTo(loginCode.getCreatedAt());
+        assertThat(result.loginStatus()).isEqualTo(LoginStatus.SUCCESS);
+        verify(userService).findUser(identifier);
+        verify(loginCodeService).findLatestByUser(user);
+        verify(loginStatusMapper).toStatusResponse(loginCode);
     }
 }

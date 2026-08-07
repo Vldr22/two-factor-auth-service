@@ -8,3 +8,6 @@ databaseChangeLog:
   - include:
       file: changes/V3__add_login_code_user_hash_index.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/V4__add_login_codes_updated_at.sql
+      relativeToChangelogFile: true

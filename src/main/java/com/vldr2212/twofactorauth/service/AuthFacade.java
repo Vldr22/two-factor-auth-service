@@ -23,6 +23,7 @@ public class AuthFacade {
     private final UserService userService;
     private final LoginCodeValidator loginCodeValidator;
     private final IdentifierService identifierService;
+    private final LoginStatusMapper loginStatusMapper;
 
     /**
      * Генерация входа для логина. Нормализует идентификатор -> находит или создает пользователя
@@ -78,10 +79,10 @@ public class AuthFacade {
     }
 
     /**
-     * Возвращает статус и время создания последнего кода пользователя.
+     * Возвращает статус последней попытки входа пользователя.
      *
      * @param identifier email/phone пользователя
-     * @return статус последнего кода и время его создания
+     * @return статус последней попытки входа и ее время
      */
     @Transactional(Transactional.TxType.SUPPORTS)
     public LoginStatusResponse getStatus(String identifier) {
@@ -89,10 +90,7 @@ public class AuthFacade {
         LoginCode loginCode = loginCodeService.findLatestByUser(user);
 
         Log.infof("Status requested for user: %s", user.getId());
-        return new LoginStatusResponse(
-                loginCode.getStatus(),
-                loginCode.getCreatedAt()
-        );
+        return loginStatusMapper.toStatusResponse(loginCode);
     }
 
 }

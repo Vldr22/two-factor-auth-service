@@ -2,7 +2,7 @@ package com.vldr2212.twofactorauth.resource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vldr2212.twofactorauth.domain.IdentifierType;
-import com.vldr2212.twofactorauth.domain.LoginCodeStatus;
+import com.vldr2212.twofactorauth.domain.LoginStatus;
 import com.vldr2212.twofactorauth.dto.*;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -141,7 +141,7 @@ class AuthResourceIT {
     }
 
     @Test
-    @DisplayName("GET /status - возвращает статус USED после успешного входа")
+    @DisplayName("GET /status - возвращает статус SUCCESS после успешного входа")
     void getStatus_shouldReturnUsed_afterSuccessfulLogin() throws Exception {
         String email = uniqueEmail();
         String code = generateCode(email, IdentifierType.EMAIL);
@@ -164,7 +164,7 @@ class AuthResourceIT {
                 .extract()
                 .as(LoginStatusResponse.class);
 
-        assertThat(response.loginCodeStatus()).isEqualTo(LoginCodeStatus.USED);
+        assertThat(response.loginStatus()).isEqualTo(LoginStatus.SUCCESS);
     }
 
     @Test
@@ -182,7 +182,7 @@ class AuthResourceIT {
                 .extract()
                 .as(LoginStatusResponse.class);
 
-        assertThat(response.loginCodeStatus()).isEqualTo(LoginCodeStatus.ACTIVE);
+        assertThat(response.loginStatus()).isEqualTo(LoginStatus.NO_ATTEMPTS);
     }
 
     @Test
