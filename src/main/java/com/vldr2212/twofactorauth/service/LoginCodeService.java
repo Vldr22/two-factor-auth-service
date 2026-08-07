@@ -68,8 +68,9 @@ public class LoginCodeService {
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public void markLoginCodeAsFailed(Long loginCodeId) {
         loginCodeRepository.update(
-                "status = ?1 WHERE id = ?2",
+                "status = ?1, updatedAt = ?2 WHERE id = ?3",
                 LoginCodeStatus.FAILED,
+                LocalDateTime.now(),
                 loginCodeId
         );
     }
@@ -77,8 +78,9 @@ public class LoginCodeService {
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public void incrementAttempts(Long loginCodeId, int currentCount) {
         loginCodeRepository.update(
-                "attemptsCallCount = ?1 WHERE id = ?2",
+                "attemptsCallCount = ?1, updatedAt = ?2 WHERE id = ?3",
                 currentCount + 1,
+                LocalDateTime.now(),
                 loginCodeId
         );
     }

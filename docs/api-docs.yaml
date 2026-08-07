@@ -117,12 +117,6 @@ components:
       format: date-time
       examples:
       - 2022-03-10T12:15:50
-    LoginCodeStatus:
-      type: string
-      enum:
-      - ACTIVE
-      - USED
-      - FAILED
     LoginRequest:
       description: Запрос на вход по коду
       type: object
@@ -155,17 +149,23 @@ components:
           description: Сообщение об успешном входе
           examples:
           - Вход успешно выполнен
+    LoginStatus:
+      type: string
+      enum:
+      - SUCCESS
+      - FAILED
+      - NO_ATTEMPTS
     LoginStatusResponse:
       description: Статус последней попытки входа
       type: object
       properties:
-        loginCodeStatus:
-          $ref: "#/components/schemas/LoginCodeStatus"
-          description: Статус последнего кода
+        loginStatus:
+          $ref: "#/components/schemas/LoginStatus"
+          description: Статус последней попытки входа
           type: string
         lastAttemptAt:
           $ref: "#/components/schemas/LocalDateTime"
-          description: Время создания последнего запрошенного кода
+          description: "Время  последней попытки входа, null если попыток не было"
           type: string
     Violation:
       type: object
@@ -258,7 +258,7 @@ paths:
   /api/v1/auth/status:
     get:
       summary: Получение статуса последней попытки входа
-      description: Возвращает статус и время создания последнего кода для указанного
+      description: Возвращает статус последней попытки входа и её время для указанного
         идентификатора
       tags:
       - Аутентификация
